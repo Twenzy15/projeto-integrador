@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loot Boxes: Entretenimento ou Jogo de Azar? | UEPB - ADS</title>
+<link rel="icon" type="image/png" href="uepb-logo.png">
+<style>
+  :root{
+    --vermelho:#e6332b;
+    --vermelho-escuro:#b8241d;
+    --preto:#231f20;
+    --cinza:#5c5c5c;
+    --cinza-claro:#f4f4f4;
+    --branco:#ffffff;
+    --verde:#2e9e5b;
+    --amarelo:#e6a723;
+    --vermelho-alerta:#c0392b;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Segoe UI', Arial, sans-serif;
+    color:var(--preto);
+    background:var(--cinza-claro);
+    line-height:1.6;
+  }
+  header{
+    background:var(--preto);
+    color:var(--branco);
+    padding:0;
+    position:sticky;
+    top:0;
+    z-index:100;
+    box-shadow:0 2px 10px rgba(0,0,0,.2);
+  }
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 30px;
+    flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand .logo-img{
+    height:46px; width:auto;
+  }
+  .brand h1{font-size:1.1rem; font-weight:600; letter-spacing:.5px;}
+  .brand small{display:block; font-size:.7rem; color:#ccc; font-weight:400;}
+  nav{display:flex; gap:4px; flex-wrap:wrap;}
+  nav button{
+    background:none; border:none; color:var(--branco);
+    padding:10px 14px; cursor:pointer; font-size:.9rem;
+    border-radius:6px; transition:.2s;
+  }
+  nav button:hover{background:rgba(255,255,255,.1);}
+  nav button.active{background:var(--vermelho); font-weight:600;}
+
+  main{max-width:1100px; margin:0 auto; padding:30px 20px 60px;}
+  section{display:none; animation:fade .3s ease;}
+  section.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .hero{
+    background:linear-gradient(135deg, var(--preto) 0%, #3a3232 100%);
+    color:var(--branco);
+    border-radius:16px;
+    padding:40px;
+    margin-bottom:30px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; right:-40px; top:-40px;
+    width:220px; height:220px; border-radius:50%;
+    background:radial-gradient(circle, rgba(230,51,43,.35), transparent 70%);
+  }
+  .hero h2{font-size:2rem; margin-bottom:10px; color:var(--branco);}
+  .hero p{max-width:650px; color:#ddd;}
+
+  h2{color:var(--vermelho-escuro); margin-bottom:16px; font-size:1.6rem; border-left:5px solid var(--vermelho); padding-left:12px;}
+  h3{color:var(--preto); margin:18px 0 8px;}
+  p{margin-bottom:12px; color:#333;}
+  ul{margin:10px 0 16px 22px;}
+  li{margin-bottom:6px;}
+
+  .card{
+    background:var(--branco);
+    border-radius:12px;
+    padding:24px;
+    margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(0,0,0,.06);
+    border-top:4px solid var(--vermelho);
+  }
+
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  @media(max-width:700px){.grid-2{grid-template-columns:1fr;}}
+
+  .compare-table{width:100%; border-collapse:collapse; margin-top:10px; background:var(--branco); border-radius:10px; overflow:hidden;}
+  .compare-table th{background:var(--preto); color:var(--branco); padding:12px; text-align:left;}
+  .compare-table td{padding:12px; border-bottom:1px solid #eee;}
+  .compare-table tr:nth-child(even){background:#fafafa;}
+  .tag-lootbox{color:var(--vermelho-escuro); font-weight:600;}
+  .tag-azar{color:var(--preto); font-weight:600;}
+
+  .news-item{border-bottom:1px solid #eee; padding:14px 0;}
+  .news-item:last-child{border-bottom:none;}
+  .news-item .date{font-size:.8rem; color:var(--vermelho); font-weight:600; text-transform:uppercase;}
+  .news-item a{color:var(--preto); text-decoration:none; font-weight:600;}
+  .news-item a:hover{color:var(--vermelho);}
+
+  .timeline{position:relative; margin-left:10px; padding-left:24px; border-left:3px solid var(--vermelho); margin-top:16px;}
+  .timeline-item{position:relative; margin-bottom:22px;}
+  .timeline-item:last-child{margin-bottom:0;}
+  .timeline-dot{
+    position:absolute; left:-33px; top:4px; width:14px; height:14px; border-radius:50%;
+    background:var(--vermelho); border:3px solid var(--branco); box-shadow:0 0 0 2px var(--vermelho);
+  }
+  .timeline-year{font-weight:700; color:var(--vermelho-escuro); font-size:.95rem;}
+  .timeline-text{color:#333; font-size:.9rem; margin-top:2px;}
+
+  .glossary-item{border-bottom:1px solid #eee; padding:12px 0;}
+  .glossary-item:last-child{border-bottom:none;}
+  .glossary-item h4{color:var(--vermelho-escuro); margin-bottom:4px;}
+  .glossary-item p{margin-bottom:0; font-size:.92rem;}
+
+  /* Quiz */
+  .quiz-question{display:none;}
+  .quiz-question.active{display:block;}
+  .quiz-options{list-style:none; margin:16px 0;}
+  .quiz-options li{margin-bottom:0;}
+  .quiz-options button{
+    width:100%; text-align:left; padding:12px 16px; margin-bottom:10px;
+    background:var(--cinza-claro); border:2px solid transparent; border-radius:8px;
+    cursor:pointer; font-size:.95rem; transition:.15s;
+  }
+  .quiz-options button:hover{border-color:var(--vermelho);}
+  .quiz-options button.correct{background:#d9f2e3; border-color:var(--verde); font-weight:600;}
+  .quiz-options button.wrong{background:#fbdedb; border-color:var(--vermelho-alerta);}
+  .quiz-progress{font-size:.85rem; color:var(--cinza); margin-bottom:6px;}
+  .quiz-result{text-align:center; padding:20px;}
+  .quiz-result .score{font-size:2.5rem; color:var(--vermelho-escuro); font-weight:700;}
+  .btn{
+    background:var(--vermelho); color:var(--branco); border:none; padding:10px 22px;
+    border-radius:8px; cursor:pointer; font-size:.95rem; font-weight:600;
+  }
+  .btn:hover{background:var(--vermelho-escuro);}
+  .btn.secondary{background:var(--preto);}
+  .btn.secondary:hover{background:#000;}
+
+  /* FAQ */
+  .faq-item{border-bottom:1px solid #eee;}
+  .faq-item summary{
+    cursor:pointer; padding:14px 4px; font-weight:600; list-style:none;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .faq-item summary::-webkit-details-marker{display:none;}
+  .faq-item summary::after{content:"+"; color:var(--vermelho); font-size:1.3rem;}
+  .faq-item[open] summary::after{content:"−";}
+  .faq-item p{padding:0 4px 14px;}
+
+  /* Links */
+  .links-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px;}
+  .link-card{background:var(--branco); padding:18px; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.06); border-left:4px solid var(--vermelho);}
+  .link-card a{color:var(--vermelho-escuro); font-weight:600; text-decoration:none;}
+  .link-card a:hover{text-decoration:underline;}
+  .link-card p{font-size:.85rem; color:var(--cinza); margin-top:4px;}
+
+  /* Registry */
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media(max-width:700px){.form-grid{grid-template-columns:1fr;}}
+  label{font-size:.82rem; font-weight:600; color:var(--preto); display:block; margin-bottom:4px;}
+  input, select, textarea{
+    width:100%; padding:9px 10px; border:1px solid #ccc; border-radius:6px; font-size:.9rem; font-family:inherit;
+  }
+  textarea{resize:vertical; min-height:60px;}
+  .games-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:18px; margin-top:20px;}
+  .game-card{background:var(--branco); border-radius:12px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,.07); position:relative;}
+  .risco{
+    display:inline-block; padding:3px 10px; border-radius:20px; font-size:.75rem; font-weight:700; color:#fff;
+  }
+  .risco-baixo{background:var(--verde);}
+  .risco-medio{background:var(--amarelo);}
+  .risco-alto{background:var(--vermelho-alerta);}
+  .game-card h4{color:var(--preto); margin-bottom:6px; font-size:1.1rem;}
+  .game-meta{font-size:.82rem; color:var(--cinza); margin-bottom:4px;}
+  .stars{color:var(--amarelo); font-size:.9rem;}
+  .comment-box{margin-top:10px; border-top:1px solid #eee; padding-top:10px;}
+  .comment{font-size:.82rem; background:var(--cinza-claro); padding:8px 10px; border-radius:6px; margin-bottom:6px;}
+  .comment b{color:var(--vermelho-escuro);}
+  .delete-btn{position:absolute; top:14px; right:14px; background:none; border:none; color:var(--cinza); cursor:pointer; font-size:1.1rem;}
+  .delete-btn:hover{color:var(--vermelho-alerta);}
+  .filter-bar{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;}
+  .filter-bar select{width:auto; min-width:160px;}
+
+  footer{background:var(--preto); color:#bbb; text-align:center; padding:26px; font-size:.85rem;}
+  footer strong{color:var(--branco);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <img src="uepb-logo.png" alt="Logo UEPB" class="logo-img">
+      <div>
+        <h1>Loot Boxes em Debate</h1>
+        <small>Projeto Integrador - ADS, UEPB</small>
+      </div>
+    </div>
+    <nav id="nav">
+      <button data-target="home" class="active">Início</button>
+      <button data-target="comparacao">Comparação</button>
+      <button data-target="noticias">Notícias & Legislação</button>
+      <button data-target="glossario">Glossário</button>
+      <button data-target="quiz">Quiz</button>
+      <button data-target="faq">FAQ</button>
+      <button data-target="links">Links Úteis</button>
+      <button data-target="registro">Cadastro de Jogos</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <section id="home" class="active">
+    <div class="hero">
+      <h2>O que são Loot Boxes?</h2>
+      <p>Um projeto educativo criado por estudantes de Análise e Desenvolvimento de Sistemas da UEPB para explicar, comparar e discutir o funcionamento das loot boxes em jogos digitais e sua relação com jogos de azar.</p>
+    </div>
+
+    <div class="card">
+      <h2>Definição</h2>
+      <p><strong>Loot boxes</strong> (ou "caixas de recompensa") são itens virtuais disponíveis em jogos digitais que podem ser comprados ou conquistados e que, ao serem abertos, concedem uma recompensa aleatória: pode ser um item cosmético, uma vantagem competitiva, moeda do jogo, ou até nada de valor relevante.</p>
+      <p>O elemento central é a <strong>aleatoriedade</strong>: o jogador não sabe exatamente o que vai receber até abrir a caixa, o que gera uma experiência de expectativa parecida com a de um sorteio.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Como funcionam</h3>
+        <ul>
+          <li>Podem ser compradas com dinheiro real ou moeda virtual;</li>
+          <li>Também podem ser obtidas jogando (recompensa por progresso, missões, eventos);</li>
+          <li>Contêm probabilidades pré-definidas de cada item ser sorteado;</li>
+          <li>Alguns países exigem que as probabilidades sejam divulgadas publicamente.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Onde aparecem</h3>
+        <ul>
+          <li>Jogos mobile (gacha games);</li>
+          <li>Jogos de tiro em primeira pessoa (skins de armas);</li>
+          <li>Jogos de futebol e esportes (pacotes de jogadores);</li>
+          <li>MMORPGs e jogos de cartas colecionáveis digitais.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Por que gera debate?</h3>
+      <p>Especialistas em saúde pública, órgãos de proteção ao consumidor e legisladores de diversos países discutem se as loot boxes deveriam ser regulamentadas como jogos de azar, especialmente quando envolvem crianças e adolescentes, dado o mecanismo psicológico de recompensa variável semelhante ao de caça-níqueis.</p>
+    </div>
+  </section>
+
+  <!-- COMPARACAO -->
+  <section id="comparacao">
+    <h2>Loot Boxes x Jogos de Azar</h2>
+    <p>A comparação abaixo resume os principais pontos em comum e as diferenças apontadas por pesquisadores e órgãos reguladores.</p>
+
+    <table class="compare-table">
+      <tr><th>Critério</th><th class="tag-lootbox">Loot Boxes</th><th class="tag-azar">Jogos de Azar (ex: caça-níquel)</th></tr>
+      <tr><td>Pagamento para participar</td><td>Sim, em muitos casos (dinheiro real ou moeda comprada)</td><td>Sim</td></tr>
+      <tr><td>Resultado aleatório</td><td>Sim</td><td>Sim</td></tr>
+      <tr><td>Possibilidade de perda</td><td>Discutível — o jogador sempre recebe "algo", mas pode ser de baixo valor</td><td>Sim — pode não ganhar nada</td></tr>
+      <tr><td>Conversão do prêmio em dinheiro real</td><td>Geralmente não permitida oficialmente (mas existe mercado paralelo de skins)</td><td>Sim, diretamente</td></tr>
+      <tr><td>Regulação legal</td><td>Varia por país — muitos ainda sem legislação específica</td><td>Fortemente regulamentado na maioria dos países</td></tr>
+      <tr><td>Público-alvo comum</td><td>Inclui crianças e adolescentes</td><td>Restrito a maiores de idade</td></tr>
+      <tr><td>Mecanismo psicológico</td><td>Recompensa variável (semelhante à de caça-níqueis)</td><td>Recompensa variável</td></tr>
+    </table>
+
+    <div class="card" style="margin-top:20px;">
+      <h3>Principais argumentos</h3>
+      <div class="grid-2">
+        <div>
+          <h4 style="color:var(--vermelho-escuro);">A favor da equiparação</h4>
+          <ul>
+            <li>Uso do mesmo mecanismo neurológico dos jogos de azar (dopamina e reforço intermitente);</li>
+            <li>Exposição de menores de idade a mecânicas de aposta;</li>
+            <li>Existência de mercados de revenda de itens que geram lucro real.</li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color:var(--preto);">Contra a equiparação</h4>
+          <ul>
+            <li>O jogador sempre recebe um item, ainda que de baixo valor;</li>
+            <li>Muitas loot boxes podem ser obtidas sem gastar dinheiro real;</li>
+            <li>Os itens obtidos, oficialmente, não podem ser convertidos em dinheiro.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Percepção de risco por critério (dados ilustrativos)</h3>
+      <p style="font-size:.85rem; color:var(--cinza);">Gráfico comparativo simplificado, baseado nos pontos discutidos acima, para fins didáticos.</p>
+      <svg viewBox="0 0 600 260" style="width:100%; max-width:600px; height:auto; display:block; margin:10px auto;">
+        <!-- eixo -->
+        <line x1="140" y1="10" x2="140" y2="230" stroke="#ccc" stroke-width="1"/>
+        <!-- barras: Loot boxes (vermelho) vs Jogos de azar (preto) -->
+        <!-- Aleatoriedade -->
+        <text x="10" y="34" font-size="12" fill="#333">Aleatoriedade</text>
+        <rect x="140" y="20" width="180" height="14" fill="#e6332b"/>
+        <rect x="140" y="36" width="190" height="14" fill="#231f20"/>
+        <!-- Regulação -->
+        <text x="10" y="84" font-size="12" fill="#333">Regulação legal</text>
+        <rect x="140" y="70" width="70" height="14" fill="#e6332b"/>
+        <rect x="140" y="86" width="200" height="14" fill="#231f20"/>
+        <!-- Acesso a menores -->
+        <text x="10" y="134" font-size="12" fill="#333">Acesso a menores</text>
+        <rect x="140" y="120" width="170" height="14" fill="#e6332b"/>
+        <rect x="140" y="136" width="20" height="14" fill="#231f20"/>
+        <!-- Conversão em dinheiro -->
+        <text x="10" y="184" font-size="12" fill="#333">Conversão p/ dinheiro</text>
+        <rect x="140" y="170" width="40" height="14" fill="#e6332b"/>
+        <rect x="140" y="186" width="200" height="14" fill="#231f20"/>
+        <!-- legenda -->
+        <rect x="140" y="220" width="14" height="14" fill="#e6332b"/>
+        <text x="160" y="231" font-size="12" fill="#333">Loot Boxes</text>
+        <rect x="260" y="220" width="14" height="14" fill="#231f20"/>
+        <text x="280" y="231" font-size="12" fill="#333">Jogos de Azar</text>
+      </svg>
+    </div>
+  </section>
+  <section id="noticias">
+    <h2>Notícias & Legislação</h2>
+    <p>Resumo (não exaustivo) de discussões regulatórias sobre loot boxes ao redor do mundo. Consulte as fontes oficiais para informações atualizadas.</p>
+
+    <div class="card">
+      <div class="news-item">
+        <span class="date">Bélgica</span>
+        <p>A Comissão de Jogos de Azar da Bélgica classificou determinadas loot boxes pagas como jogo de azar, levando diversas publishers a removerem ou adaptarem esses sistemas no país. <a href="https://www.gamingcommission.be/en/gaming-commission/press/loot-boxes-are-they-gambling" target="_blank" rel="noopener">Leia mais →</a></p>
+      </div>
+      <div class="news-item">
+        <span class="date">Holanda</span>
+        <p>A Autoridade de Jogos de Azar holandesa também avaliou loot boxes com possibilidade de troca externa de itens como enquadráveis na legislação de apostas. <a href="https://kansspelautoriteit.nl/nieuws/" target="_blank" rel="noopener">Leia mais →</a></p>
+      </div>
+      <div class="news-item">
+        <span class="date">Reino Unido</span>
+        <p>O governo britânico publicou estudos e recomendações pedindo autorregulação da indústria, incluindo controles parentais e maior transparência de probabilidades, sem proibição direta até o momento. <a href="https://www.gov.uk/government/consultations/loot-boxes-in-video-games-consultation" target="_blank" rel="noopener">Leia mais →</a></p>
+      </div>
+      <div class="news-item">
+        <span class="date">China</span>
+        <p>Exige que desenvolvedores divulguem publicamente as probabilidades de obtenção de cada item dentro das loot boxes. <a href="https://www.reuters.com/technology/" target="_blank" rel="noopener">Leia mais →</a></p>
+      </div>
+      <div class="news-item">
+        <span class="date">Brasil</span>
+        <p>Ainda não há legislação federal específica sobre loot boxes; o tema é debatido no contexto mais amplo da regulamentação de jogos eletrônicos e proteção do consumidor, sendo acompanhado por entidades como o Procon e a Senacon. <a href="https://www.gov.br/senacon/pt-br" target="_blank" rel="noopener">Leia mais →</a></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Como acompanhar</h3>
+      <p>Recomenda-se acompanhar órgãos oficiais de defesa do consumidor e comissões de jogos de azar de cada país, já que a legislação sobre o tema está em constante mudança.</p>
+    </div>
+
+    <div class="card">
+      <h3>Linha do tempo da regulamentação</h3>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2017–2018</div>
+          <div class="timeline-text">Bélgica e Holanda iniciam investigações sobre loot boxes em jogos populares e as classificam como jogo de azar em determinados casos.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2019</div>
+          <div class="timeline-text">China passa a exigir a divulgação pública das probabilidades de itens dentro das loot boxes.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2020–2022</div>
+          <div class="timeline-text">Reino Unido conduz consulta pública e estudos sobre loot boxes, recomendando autorregulação da indústria.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Atualidade</div>
+          <div class="timeline-text">Brasil segue sem legislação federal específica sobre loot boxes; a discussão avança dentro do debate mais amplo sobre proteção do consumidor e regulamentação de jogos digitais.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GLOSSARIO -->
+  <section id="glossario">
+    <h2>Glossário de Termos</h2>
+    <p>Principais termos usados no universo das loot boxes e jogos digitais.</p>
+    <div class="card">
+      <div class="glossary-item">
+        <h4>Loot Box</h4>
+        <p>Caixa ou pacote virtual que, ao ser aberto, concede um item aleatório dentre um conjunto pré-definido.</p>
+      </div>
+      <div class="glossary-item">
+        <h4>Gacha</h4>
+        <p>Sistema de sorteio de origem japonesa, semelhante às loot boxes, geralmente usado para obter personagens ou itens especiais em jogos mobile.</p>
+      </div>
+      <div class="glossary-item">
+        <h4>Drop Rate</h4>
+        <p>Taxa de probabilidade de um item específico ser sorteado dentro de uma loot box ou gacha.</p>
+      </div>
+      <div class="glossary-item">
+        <h4>Pity System (Sistema de Piedade)</h4>
+        <p>Mecânica que garante um item raro após um determinado número de tentativas sem sucesso, reduzindo a frustração do jogador.</p>
+      </div>
+      <div class="glossary-item">
+        <h4>RNG (Random Number Generator)</h4>
+        <p>Gerador de números aleatórios, tecnologia usada para determinar o resultado de sorteios dentro dos jogos.</p>
+      </div>
+      <div class="glossary-item">
+        <h4>Skin</h4>
+        <p>Item cosmético que altera a aparência de um personagem, arma ou objeto no jogo, sem afetar o desempenho.</p>
+      </div>
+      <div class="glossary-item">
+        <h4>Battle Pass (Passe de Batalha)</h4>
+        <p>Sistema de progressão com recompensas fixas e conhecidas antecipadamente, geralmente citado como alternativa às loot boxes.</p>
+      </div>
+      <div class="glossary-item">
+        <h4>Microtransação</h4>
+        <p>Compra de baixo valor feita dentro de um jogo, podendo incluir loot boxes, moeda virtual ou itens cosméticos.</p>
+      </div>
+      <div class="glossary-item">
+        <h4>Whale ("Baleia")</h4>
+        <p>Termo usado na indústria para jogadores que gastam quantias muito elevadas de dinheiro real em compras dentro do jogo.</p>
+      </div>
+      <div class="glossary-item">
+        <h4>Reforço Intermitente</h4>
+        <p>Princípio da psicologia comportamental em que recompensas dadas de forma imprevisível tendem a gerar maior engajamento e repetição do comportamento.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz">
+    <h2>Quiz: teste seu conhecimento</h2>
+    <div class="card" id="quiz-card">
+      <div id="quiz-progress" class="quiz-progress">Pergunta 1 de 5</div>
+      <div id="quiz-container"></div>
+      <div id="quiz-result" class="quiz-result" style="display:none;">
+        <p>Você acertou</p>
+        <div class="score" id="quiz-score">0/0</div>
+        <p id="quiz-feedback"></p>
+        <button class="btn" onclick="restartQuiz()">Refazer quiz</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <h2>Perguntas Frequentes</h2>
+    <div class="card">
+      <details class="faq-item">
+        <summary>Loot boxes são ilegais no Brasil?</summary>
+        <p>Na legislação atual, a venda de loot boxes é proibida para menores de idade. Não existe, porém, uma lei federal específica que regulamente de forma ampla o funcionamento das loot boxes para o público em geral — o tema segue sendo discutido dentro do debate mais amplo sobre regulamentação de jogos e proteção do consumidor.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Toda loot box envolve dinheiro real?</summary>
+        <p>Não. Muitos jogos permitem obter loot boxes apenas jogando, completando missões ou avançando de nível, sem necessidade de pagamento.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Crianças podem comprar loot boxes?</summary>
+        <p>Depende das políticas de cada plataforma e do controle parental configurado. Diversas lojas de aplicativos e consoles oferecem opções de bloqueio de compras dentro do jogo.</p>
+      </details>
+      <details class="faq-item">
+        <summary>É possível saber a chance de ganhar um item raro?</summary>
+        <p>Em alguns países e plataformas, sim — é obrigatório divulgar as probabilidades. Em outros locais, essa informação pode não ser exigida por lei.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Qual a diferença entre loot box e "gacha"?</summary>
+        <p>"Gacha" é um termo popularizado por jogos japoneses que se refere a um sistema de sorteio semelhante às loot boxes, geralmente usado para obter personagens ou itens especiais.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Existe risco de vício associado a loot boxes?</summary>
+        <p>Pesquisas em psicologia comportamental apontam semelhanças entre o mecanismo de recompensa variável das loot boxes e o de jogos de azar, o que pode representar risco para determinados perfis de jogadores, especialmente jovens.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- LINKS -->
+  <section id="links">
+    <h2>Links para Artigos e Órgãos de Defesa do Consumidor</h2>
+    <div class="links-grid">
+      <div class="link-card">
+        <a href="https://www.gov.br/senacon/pt-br" target="_blank" rel="noopener">Senacon (Secretaria Nacional do Consumidor)</a>
+        <p>Órgão federal brasileiro responsável pela política nacional de defesa do consumidor.</p>
+      </div>
+      <div class="link-card">
+        <a href="https://www.procon.sp.gov.br/" target="_blank" rel="noopener">Procon-SP</a>
+        <p>Órgão estadual de defesa do consumidor, com orientações sobre compras digitais.</p>
+      </div>
+      <div class="link-card">
+        <a href="https://www.gamingcommission.be/" target="_blank" rel="noopener">Belgian Gaming Commission</a>
+        <p>Comissão de jogos de azar da Bélgica, referência internacional no debate sobre loot boxes.</p>
+      </div>
+      <div class="link-card">
+        <a href="https://www.gov.uk/government/organisations/gambling-commission" target="_blank" rel="noopener">UK Gambling Commission</a>
+        <p>Órgão britânico responsável pela regulação de jogos de azar no Reino Unido.</p>
+      </div>
+      <div class="link-card">
+        <a href="https://www.esrb.org/ratings-guide/" target="_blank" rel="noopener">ESRB Ratings Guide</a>
+        <p>Guia de classificação etária de jogos, incluindo indicação de "compras dentro do aplicativo".</p>
+      </div>
+      <div class="link-card">
+        <a href="https://www.who.int/news-room/questions-and-answers/item/addictive-behaviours-gaming-disorder" target="_blank" rel="noopener">OMS — Gaming Disorder</a>
+        <p>Informações da Organização Mundial da Saúde sobre transtornos relacionados a jogos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGISTRO -->
+  <section id="registro">
+    <h2>Cadastro de Jogos com Loot Boxes</h2>
+    <p>Área colaborativa para registrar jogos que utilizam loot boxes, com informações relevantes para pais, jogadores e pesquisadores. <em>(Os dados desta demonstração ficam salvos apenas durante esta sessão do navegador.)</em></p>
+
+    <div class="card">
+      <h3>Adicionar novo jogo</h3>
+      <form id="game-form">
+        <div class="form-grid">
+          <div>
+            <label>Nome do jogo *</label>
+            <input type="text" id="g-nome" required placeholder="Ex: FIFA Ultimate Team">
+          </div>
+          <div>
+            <label>Tipo de loot box</label>
+            <input type="text" id="g-tipo" placeholder="Ex: Pacote de cartas, baú, gacha...">
+          </div>
+          <div>
+            <label>Faixa etária</label>
+            <select id="g-faixa">
+              <option>Livre</option>
+              <option>10+</option>
+              <option>12+</option>
+              <option>14+</option>
+              <option>16+</option>
+              <option>18+</option>
+            </select>
+          </div>
+          <div>
+            <label>Forma de aquisição</label>
+            <select id="g-aquisicao">
+              <option>Apenas jogando</option>
+              <option>Apenas comprando</option>
+              <option>Jogando ou comprando</option>
+            </select>
+          </div>
+          <div>
+            <label>Compra com dinheiro real?</label>
+            <select id="g-dinheiro">
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+            </select>
+          </div>
+          <div>
+            <label>Grau de risco</label>
+            <select id="g-risco">
+              <option value="baixo">Baixo</option>
+              <option value="medio">Médio</option>
+              <option value="alto">Alto</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button type="submit" class="btn">Cadastrar jogo</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="filter-bar">
+      <select id="filter-risco">
+        <option value="">Todos os riscos</option>
+        <option value="baixo">Baixo</option>
+        <option value="medio">Médio</option>
+        <option value="alto">Alto</option>
+      </select>
+      <select id="filter-faixa">
+        <option value="">Todas as faixas etárias</option>
+        <option>Livre</option><option>10+</option><option>12+</option><option>14+</option><option>16+</option><option>18+</option>
+      </select>
+    </div>
+
+    <div class="games-list" id="games-list"></div>
+  </section>
+
+</main>
+
+<footer>
+  <p style="color: white;">
+    <strong>Alunos participantes:</strong> Ian Enilson, João Batista, Leonardo Euler, Riquelmi Kevin, Sabrina Reges, Maria Clara, Milena Batista, Tiago Sales, Milena Karoline
+  </p>
+</footer>
+
+<script>
+/* ---------- NAVEGAÇÃO ---------- */
+const navButtons = document.querySelectorAll('#nav button');
+const sections = document.querySelectorAll('main section');
+navButtons.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    navButtons.forEach(b=>b.classList.remove('active'));
+    sections.forEach(s=>s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.target).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+/* ---------- QUIZ ---------- */
+const quizData = [
+  {
+    q:"O que caracteriza uma loot box?",
+    options:["Um item com preço fixo e conteúdo conhecido","Uma recompensa aleatória obtida ao abrir uma caixa virtual","Um tipo de assinatura mensal de jogo","Um bônus de login diário garantido"],
+    correct:1
+  },
+  {
+    q:"Loot boxes sempre exigem dinheiro real para serem obtidas?",
+    options:["Sim, sempre","Não, muitas podem ser conquistadas jogando","Apenas em jogos de console","Apenas em jogos mobile"],
+    correct:1
+  },
+  {
+    q:"Qual país classificou determinadas loot boxes pagas como jogo de azar?",
+    options:["Brasil","Bélgica","Argentina","Portugal"],
+    correct:1
+  },
+  {
+    q:"Qual é o principal ponto em comum entre loot boxes e jogos de azar, segundo pesquisadores?",
+    options:["O uso de gráficos 3D","O mecanismo de recompensa variável (aleatoriedade)","O preço dos jogos","A necessidade de internet"],
+    correct:1
+  },
+  {
+    q:"No Brasil, existe legislação específica sobre loot boxes atualmente?",
+    options:["Sim, desde 2015","Não, o tema ainda é discutido de forma mais ampla","Sim, mas só para jogos mobile","Não, e o assunto nunca foi discutido"],
+    correct:1
+  }
+];
+let quizIndex = 0;
+let quizScore = 0;
+let answered = false;
+
+function renderQuiz(){
+  const container = document.getElementById('quiz-container');
+  const item = quizData[quizIndex];
+  document.getElementById('quiz-progress').textContent = `Pergunta ${quizIndex+1} de ${quizData.length}`;
+  answered = false;
+  container.innerHTML = `
+    <h3>${item.q}</h3>
+    <ul class="quiz-options">
+      ${item.options.map((opt,i)=>`<li><button data-i="${i}">${opt}</button></li>`).join('')}
+    </ul>
+  `;
+  container.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(answered) return;
+      answered = true;
+      const chosen = parseInt(btn.dataset.i);
+      const allBtns = container.querySelectorAll('button');
+      allBtns.forEach(b=>b.disabled=true);
+      if(chosen === item.correct){
+        btn.classList.add('correct');
+        quizScore++;
+      } else {
+        btn.classList.add('wrong');
+        allBtns[item.correct].classList.add('correct');
+      }
+      setTimeout(()=>{
+        quizIndex++;
+        if(quizIndex < quizData.length){
+          renderQuiz();
+        } else {
+          showResult();
+        }
+      }, 1200);
+    });
+  });
+}
+
+function showResult(){
+  document.getElementById('quiz-container').style.display='none';
+  document.getElementById('quiz-progress').style.display='none';
+  const resultBox = document.getElementById('quiz-result');
+  resultBox.style.display='block';
+  document.getElementById('quiz-score').textContent = `${quizScore}/${quizData.length}`;
+  let feedback = "";
+  if(quizScore === quizData.length) feedback = "Excelente! Você entende bem o tema.";
+  else if(quizScore >= quizData.length/2) feedback = "Bom conhecimento, mas vale revisar o conteúdo da página inicial.";
+  else feedback = "Recomendamos revisar as seções 'Início' e 'Comparação' para entender melhor o tema.";
+  document.getElementById('quiz-feedback').textContent = feedback;
+}
+
+function restartQuiz(){
+  quizIndex = 0; quizScore = 0;
+  document.getElementById('quiz-container').style.display='block';
+  document.getElementById('quiz-progress').style.display='block';
+  document.getElementById('quiz-result').style.display='none';
+  renderQuiz();
+}
+renderQuiz();
+
+/* ---------- CADASTRO DE JOGOS (em memória) ---------- */
+let games = [
+  {
+    nome:"FIFA Ultimate Team", tipo:"Pacote de cartas de jogadores", faixa:"14+",
+    aquisicao:"Jogando ou comprando", dinheiro:"Sim", risco:"alto",
+    comentarios:[{autor:"Aluno ADS", texto:"Sistema muito popular, mas caro para times competitivos.", nota:3}]
+  },
+  {
+    nome:"Genshin Impact", tipo:"Gacha de personagens (Wish)", faixa:"12+",
+    aquisicao:"Jogando ou comprando", dinheiro:"Sim", risco:"alto",
+    comentarios:[{autor:"Aluno ADS", texto:"Probabilidades divulgadas, mas taxas de itens raros são baixas.", nota:4}]
+  },
+  {
+    nome:"Fortnite", tipo:"Passe de batalha (sem loot box tradicional)", faixa:"10+",
+    aquisicao:"Comprando", dinheiro:"Sim", risco:"baixo",
+    comentarios:[{autor:"Aluno ADS", texto:"Itens têm preço fixo, sem sorteio de conteúdo.", nota:5}]
+  }
+];
+
+function renderGames(){
+  const list = document.getElementById('games-list');
+  const riscoFiltro = document.getElementById('filter-risco').value;
+  const faixaFiltro = document.getElementById('filter-faixa').value;
+  const filtered = games.filter(g =>
+    (riscoFiltro === "" || g.risco === riscoFiltro) &&
+    (faixaFiltro === "" || g.faixa === faixaFiltro)
+  );
+
+  list.innerHTML = filtered.map((g, idx) => {
+    const realIndex = games.indexOf(g);
+    const mediaNota = g.comentarios.length ? (g.comentarios.reduce((a,c)=>a+c.nota,0)/g.comentarios.length).toFixed(1) : "-";
+    const riscoClasse = g.risco === 'baixo' ? 'risco-baixo' : g.risco === 'medio' ? 'risco-medio' : 'risco-alto';
+    const riscoLabel = g.risco === 'baixo' ? 'Baixo' : g.risco === 'medio' ? 'Médio' : 'Alto';
+    return `
+      <div class="game-card">
+        <button class="delete-btn" onclick="deleteGame(${realIndex})" title="Remover">✕</button>
+        <h4>${g.nome}</h4>
+        <span class="risco ${riscoClasse}">Risco: ${riscoLabel}</span>
+        <div class="game-meta" style="margin-top:8px;">Tipo: ${g.tipo || '—'}</div>
+        <div class="game-meta">Faixa etária: ${g.faixa}</div>
+        <div class="game-meta">Aquisição: ${g.aquisicao}</div>
+        <div class="game-meta">Compra com dinheiro real: ${g.dinheiro}</div>
+        <div class="game-meta">Avaliação média: <span class="stars">★</span> ${mediaNota} (${g.comentarios.length} avaliações)</div>
+        <div class="comment-box">
+          ${g.comentarios.map(c=>`<div class="comment"><b>${c.autor}</b> (${'★'.repeat(c.nota)}): ${c.texto}</div>`).join('')}
+          <form onsubmit="addComment(event, ${realIndex})" style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" placeholder="Seu comentário" required style="flex:1; min-width:120px;" class="comment-input">
+            <select class="comment-nota" style="width:70px;">
+              <option value="5">★5</option><option value="4">★4</option><option value="3">★3</option><option value="2">★2</option><option value="1">★1</option>
+            </select>
+            <button type="submit" class="btn secondary" style="padding:6px 12px; font-size:.8rem;">Enviar</button>
+          </form>
+        </div>
+      </div>
+    `;
+  }).join('') || '<p style="color:var(--cinza);">Nenhum jogo encontrado com esses filtros.</p>';
+}
+
+function addComment(e, idx){
+  e.preventDefault();
+  const form = e.target;
+  const texto = form.querySelector('.comment-input').value.trim();
+  const nota = parseInt(form.querySelector('.comment-nota').value);
+  if(!texto) return;
+  games[idx].comentarios.push({autor:"Usuário", texto, nota});
+  renderGames();
+}
+
+function deleteGame(idx){
+  games.splice(idx,1);
+  renderGames();
+}
+
+document.getElementById('game-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  const nome = document.getElementById('g-nome').value.trim();
+  if(!nome) return;
+  games.push({
+    nome,
+    tipo: document.getElementById('g-tipo').value.trim(),
+    faixa: document.getElementById('g-faixa').value,
+    aquisicao: document.getElementById('g-aquisicao').value,
+    dinheiro: document.getElementById('g-dinheiro').value,
+    risco: document.getElementById('g-risco').value,
+    comentarios: []
+  });
+  this.reset();
+  renderGames();
+});
+
+document.getElementById('filter-risco').addEventListener('change', renderGames);
+document.getElementById('filter-faixa').addEventListener('change', renderGames);
+
+renderGames();
+</script>
+
+</body>
+</html>
